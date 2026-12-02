@@ -64,7 +64,12 @@ class RAGSource(APIModel):
 
 
 class RAGDocument(APIModel):
-    document_id: str
+    document_id: str = Field(
+        description=(
+            "Platform-generated UUID for this document. The SHA-256 content "
+            "fingerprint is a separate field."
+        )
+    )
     filename: str
     sha256: str
     size_bytes: int

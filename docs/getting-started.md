@@ -235,7 +235,7 @@ curl.exe http://127.0.0.1:8000/api/v1/knowledge/documents
 Delete a document using the `document_id` returned by upload or listing:
 
 ```powershell
-curl.exe -X DELETE http://127.0.0.1:8000/api/v1/knowledge/documents/PASTE_DOCUMENT_ID
+curl.exe -X DELETE "http://127.0.0.1:8000/api/v1/knowledge/documents?document_id=PASTE_DOCUMENT_ID"
 ```
 
 Stop the containers without deleting their data:

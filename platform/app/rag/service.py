@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from email.message import Message
 from pathlib import Path
 from typing import Any
-from uuid import NAMESPACE_URL, uuid5
+from uuid import NAMESPACE_URL, uuid4, uuid5
 
 from fastapi import Request
 from python_multipart.multipart import MultipartParser, parse_options_header
@@ -385,10 +385,11 @@ class RagService:
                 if uploaded.read(5) != b"%PDF-":
                     raise RagUnprocessablePdf
 
-            document_id = state["sha256"].hexdigest()
-            duplicate = await self.qdrant.find_document_by_sha256(document_id)
+            sha256 = state["sha256"].hexdigest()
+            duplicate = await self.qdrant.find_document_by_sha256(sha256)
             if duplicate is not None:
                 return self._document_from_payload(duplicate), False
+            document_id = str(uuid4())
 
             if self.settings.rag_max_indexed_chunks is None:
                 raise RagError(
@@ -423,7 +424,7 @@ class RagService:
             base_payload = {
                 "document_id": document_id,
                 "filename": state["filename"],
-                "sha256": document_id,
+                "sha256": sha256,
                 "size_bytes": state["file_size"],
                 "chunk_count": len(chunks),
                 "status": "pending",
@@ -462,7 +463,7 @@ class RagService:
                 RAGDocument(
                     document_id=document_id,
                     filename=state["filename"],
-                    sha256=document_id,
+                    sha256=sha256,
                     size_bytes=state["file_size"],
                     chunk_count=len(chunks),
                 ),

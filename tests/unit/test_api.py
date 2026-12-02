@@ -77,6 +77,7 @@ class FakeRagService:
         )
         self.ready = True
         self.can_answer = can_answer
+        self.deleted_document_id: str | None = None
         self.sources = [
             RAGSource(
                 document_id="doc-a",
@@ -101,6 +102,9 @@ class FakeRagService:
             sources=self.sources if self.can_answer else [],
             no_support=not self.can_answer,
         )
+
+    async def delete_document(self, document_id: str) -> None:
+        self.deleted_document_id = document_id
 
     @staticmethod
     def add_citations(answer: str, sources: list[RAGSource]) -> str:
@@ -155,6 +159,26 @@ def test_swagger_ui_and_openapi_schema_are_available() -> None:
         ],
         "options": {"temperature": 0},
     }
+    paths = schema_response.json()["paths"]
+    assert "/api/v1/knowledge/documents/{document_id}" not in paths
+    delete_operation = paths["/api/v1/knowledge/documents"]["delete"]
+    assert delete_operation["parameters"][0]["name"] == "document_id"
+    assert delete_operation["parameters"][0]["in"] == "query"
+    assert delete_operation["parameters"][0]["required"] is True
+
+
+def test_delete_document_accepts_document_id_as_query_parameter() -> None:
+    document_id = "123e4567-e89b-12d3-a456-426614174000"
+    rag_service = FakeRagService()
+
+    response = send_request(
+        make_app(FakeRuntime(), rag_service),
+        "DELETE",
+        f"/api/v1/knowledge/documents?document_id={document_id}",
+    )
+
+    assert response.status_code == 204
+    assert rag_service.deleted_document_id == document_id
 
 
 def test_health_is_liveness_only_and_returns_request_id() -> None:

@@ -89,9 +89,9 @@ the Qdrant collection from the source PDFs.
    page and source metadata for citations.
 4. FastAPI chunks the extracted text deterministically and embeds each chunk
    through Ollama using `nomic-embed-text:v1.5`.
-5. FastAPI stores each vector with its text, stable document ID, source name,
-   and page/chunk metadata in Qdrant. The document ID is the SHA-256 digest of
-   the uploaded PDF bytes, calculated as the request streams in.
+5. FastAPI stores each vector with its text, UUID document ID, SHA-256 content
+   fingerprint, source name, and page/chunk metadata in Qdrant. Exact duplicate
+   uploads are detected by the fingerprint and reuse the existing document ID.
 
 The initial release accepts PDF files. Scanned-PDF OCR is deferred until
 resource use and page-citation quality are validated on the target host. Qdrant

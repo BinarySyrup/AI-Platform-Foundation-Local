@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Request, Response, status
+from fastapi import APIRouter, Depends, Query, Request, Response, status
 
 from app.api.dependencies import get_rag, get_runtime, get_settings
 from app.clients.protocol import RuntimeClient
@@ -94,13 +94,19 @@ async def list_documents(
 
 
 @rag_router.delete(
-    "/api/v1/knowledge/documents/{document_id}",
+    "/api/v1/knowledge/documents",
     status_code=status.HTTP_204_NO_CONTENT,
     responses={404: {"description": "Document not found."}},
     summary="Delete an indexed document",
 )
 async def delete_document(
-    document_id: str,
+    document_id: Annotated[
+        str,
+        Query(
+            min_length=1,
+            description="Document UUID returned by upload or listing.",
+        ),
+    ],
     rag: Annotated[RagService, Depends(get_rag)],
 ) -> Response:
     await rag.delete_document(document_id)

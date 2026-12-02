@@ -26,8 +26,8 @@ local PDF retrieval workflow.
   `multipart/form-data` request with a `file` field, converts it through
   Docling, chunks it, embeds it, and stores it in Qdrant.
 - `GET /api/v1/knowledge/documents` lists ready documents.
-- `DELETE /api/v1/knowledge/documents/{document_id}` removes all indexed chunks
-  for a document.
+- `DELETE /api/v1/knowledge/documents?document_id=<uuid>` removes all indexed
+  chunks for a document.
 - `POST /api/v1/knowledge/search` returns matching passages and source metadata.
 - `POST /api/v1/rag/chat` returns a grounded answer and structured source
   metadata.
@@ -40,8 +40,10 @@ Open WebUI provides chat and model selection.
 
 FastAPI calls Docling Serve's `/v1/convert/file` endpoint with the PDF bytes;
 it does not use URL conversion. The API reads structured Docling JSON, keeps
-chunks within one source page and heading section, and stores filename, SHA-256
-document ID, page, and chunk metadata in Qdrant. The chunker targets 600
+chunks within one source page and heading section, and stores a platform-
+generated UUID, separate SHA-256 content fingerprint, filename, page, and chunk
+metadata in Qdrant. SHA-256 supports exact-byte deduplication; the first
+successful upload's UUID remains the document identifier. The chunker targets 600
 deterministic lexical token units with 100 units of overlap. This is a
 lightweight approximation of model tokens; quality evaluation may justify a
 tokenizer-specific implementation or different chunk settings.

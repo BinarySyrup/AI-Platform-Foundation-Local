@@ -126,14 +126,17 @@ release.
 
 ### Make identical PDF uploads idempotent
 
-FastAPI calculates SHA-256 while streaming the PDF and uses the digest as the
-stable document identity. The first successful upload indexes the document and
+FastAPI calculates SHA-256 while streaming the PDF and uses the digest only as
+the content fingerprint for exact-byte duplicate detection. Each newly indexed
+document receives a UUID as its stable document ID. The first successful upload
 returns HTTP 201. An upload with the exact same bytes returns HTTP 200 with the
-existing document metadata and does not parse or index it again. The filename
-from the first successful upload remains the canonical display and citation
-name. A file with the same filename but different bytes is a new document; it
-does not replace the existing one. Failed or timed-out indexing removes partial
-Qdrant points so a retry can start cleanly.
+existing UUID and document metadata and does not parse or index it again. The
+filename from the first successful upload remains the canonical display and
+citation name. A file with the same filename but different bytes is a new
+document; it does not replace the existing one. Documents indexed by the
+earlier SHA-256-ID implementation retain their existing IDs until deleted and
+re-indexed. Failed or timed-out indexing removes partial Qdrant points so a
+retry can start cleanly.
 
 ### Keep RAG semantics explicit
 
@@ -332,8 +335,9 @@ which generation model the user chooses.
   model inference on the target host. Validate NVIDIA GPU setups separately.
 - Update `.env.example` and Terraform examples when the implementation adds
   the corresponding runtime configuration.
-- Add unit tests for parsing, upload limits, SHA-256 duplicate detection and
-  idempotent retries, timeout/cancellation cleanup, concurrent-upload rejection,
+- Add unit tests for parsing, upload limits, UUID document IDs, SHA-256
+  duplicate detection and idempotent retries, query-parameter deletion,
+  timeout/cancellation cleanup, concurrent-upload rejection,
   chunking, embeddings, vector operations,
   routing, no-match responses, and dependency failures, plus a Docker
   deployment check using a synthetic PDF.

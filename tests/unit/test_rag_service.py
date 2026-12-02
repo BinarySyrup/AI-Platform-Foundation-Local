@@ -1,5 +1,6 @@
 import asyncio
 import hashlib
+from uuid import UUID
 
 import pytest
 from app.models.schemas import ChatMessage
@@ -63,8 +64,10 @@ class UploadQdrant(FakeQdrant):
         super().__init__()
         self.upserted: list[dict[str, object]] = []
         self.ready_document: str | None = None
+        self.lookup_sha256: str | None = None
 
     async def find_document_by_sha256(self, sha256: str):
+        self.lookup_sha256 = sha256
         return None
 
     async def count_ready_chunks(self) -> int:
@@ -305,12 +308,16 @@ def test_ingest_upload_indexes_pdf_and_removes_temporary_file(
 
     digest = hashlib.sha256(pdf_bytes).hexdigest()
     assert created is True
-    assert document.document_id == digest
+    assert str(UUID(document.document_id)) == document.document_id
+    assert document.document_id != digest
     assert document.sha256 == digest
+    assert qdrant.lookup_sha256 == digest
     assert document.filename == "guide.pdf"
     assert document.size_bytes == len(pdf_bytes)
     assert document.chunk_count == 1
-    assert qdrant.ready_document == digest
+    assert qdrant.ready_document == document.document_id
     assert qdrant.upserted[0]["payload"]["status"] == "pending"
+    assert qdrant.upserted[0]["payload"]["document_id"] == document.document_id
+    assert qdrant.upserted[0]["payload"]["sha256"] == digest
     assert embeddings.calls[0]["inputs"] == ["search_document: Check the north gate."]
     assert list(upload_root.iterdir()) == []

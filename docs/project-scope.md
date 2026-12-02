@@ -447,7 +447,7 @@ FastAPI provides the following local document operations:
 ```http
 POST   /api/v1/knowledge/documents
 GET    /api/v1/knowledge/documents
-DELETE /api/v1/knowledge/documents/{document_id}
+DELETE /api/v1/knowledge/documents?document_id=<uuid>
 POST   /api/v1/knowledge/search
 POST   /api/v1/rag/chat
 ```
@@ -473,12 +473,15 @@ WebUI can display them. A practical page-count limit must be established by
 resource and timing validation; the 1 GB ceiling alone does not guarantee a
 file will finish within the deadline.
 
-FastAPI calculates a SHA-256 digest while streaming each upload and uses it as
-the stable document ID. A newly indexed document returns HTTP 201. Uploading
-identical bytes again returns HTTP 200 with the existing document metadata and
-does not create duplicate chunks. The first successful upload's filename
-remains the canonical source name. A matching filename with different bytes
-creates a separate document and does not replace the existing document.
+FastAPI assigns a UUID as the document ID and calculates a separate SHA-256
+content fingerprint while streaming each upload. A newly indexed document
+returns HTTP 201. Uploading identical bytes again returns HTTP 200 with the
+existing document metadata and does not create duplicate chunks. The first
+successful upload's UUID and filename remain canonical. A matching filename
+with different bytes creates a separate document and does not replace the
+existing document. Documents already indexed by the earlier SHA-256-ID
+implementation retain their existing IDs; delete them using that ID, then
+re-upload if a UUID is required.
 
 The configurable `RAG_MAX_INDEXED_CHUNKS` limit caps the total indexed chunks
 in the Qdrant collection. After extraction and chunking, but before embedding
@@ -793,8 +796,8 @@ Unit tests should cover:
   rejection before embedding/indexing, no additional capacity for duplicate
   uploads, and capacity release after document deletion.
 - Document parser response mapping and page metadata preservation.
-- Deterministic PDF chunking; SHA-256 duplicate behavior, idempotent retries,
-  and document deletion.
+- Deterministic PDF chunking; UUID document IDs, SHA-256 duplicate behavior,
+  idempotent retries, query-parameter deletion, and document deletion.
 - Embedding output dimension (768), task-prefix convention, Cosine collection
   schema, and vector-store upsert/search/delete behavior.
 - Direct-versus-RAG model alias routing, no-match behavior, citation formatting,
