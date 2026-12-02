@@ -43,7 +43,7 @@ The OpenAI-compatible model list contains a direct entry for each supported
 Ollama chat model and adds its RAG alias after RAG is ready. The application
 uses a provisional 0.50 score threshold until calibration selects a final
 value. The RAG alias is a FastAPI routing identifier
-such as `llama3.1:8b-rag`, not another model file. FastAPI resolves the alias to
+such as `gpt-oss:20b-rag`, not another model file. FastAPI resolves the alias to
 the underlying selected generation model before calling Ollama. Direct entries
 keep their existing no-retrieval behavior. This uses Open WebUI's model picker
 instead of adding a custom UI control.
@@ -326,7 +326,7 @@ which generation model the user chooses.
   embedding/indexing, duplicate behavior, and capacity recovery after deletion.
 - Document and validate index recovery by creating a fresh Qdrant collection
   and re-uploading synthetic source PDFs after index loss.
-- On the primary CPU-only host, test the default `llama3.1:8b` model, fixed
+- On the primary CPU-only host, test the default `gpt-oss:20b` model, fixed
   embedding model, Docling Serve, and Qdrant together. Ingest a representative
   synthetic PDF at the practical page limit while issuing a chat request;
   verify completion within 120 seconds without exhausting memory or disk and

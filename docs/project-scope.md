@@ -117,11 +117,13 @@ so alternative runtimes can be evaluated later.
 
 ### 4.1 Reference Model and Validation Profile
 
-Use Ollama's explicit `llama3.1:8b` tag as the default release model for setup and
-Docker deployment verification. Refer to the [Ollama model listing](https://ollama.com/library/llama3.1)
+Use Ollama's explicit `gpt-oss:20b` tag as the default release model for setup
+and Docker deployment verification. Refer to the [Ollama model listing](https://ollama.com/library/gpt-oss)
 for current model details. Do not use a floating `latest` tag. Record the
 resolved model digest during deployment validation, and keep the model
-configurable through Docker deployment settings.
+configurable through Docker deployment settings. Because this model is larger
+than the previous default, validate memory headroom while Docling Serve and
+Qdrant are running before treating the target host profile as supported.
 
 The primary validation host is Windows with Docker Desktop configured for WSL2
 and Linux containers; other host operating systems remain unverified. The
@@ -350,7 +352,7 @@ internal platform dependency and is not presented as a chat model.
 The response contains model names only, avoiding runtime-specific metadata:
 
 ```json
-{"models":[{"name":"llama3.1:8b"}]}
+{"models":[{"name":"gpt-oss:20b"}]}
 ```
 
 ### 7.4 Chat Completion
@@ -365,7 +367,7 @@ Conceptual request:
 
 ```json
 {
-  "model": "llama3.1:8b",
+  "model": "gpt-oss:20b",
   "messages": [
     {
       "role": "user",
@@ -391,7 +393,7 @@ Successful responses use the normalized form:
 
 ```json
 {
-  "model": "llama3.1:8b",
+  "model": "gpt-oss:20b",
   "message": {"role":"assistant","content":"..."}
 }
 ```
@@ -425,8 +427,8 @@ POST /v1/chat/completions
 adds its RAG entry after RAG readiness. The application starts with a
 provisional score threshold of 0.50; calibrate it before treating retrieval as
 validated. For example,
-`llama3.1:8b` is direct chat and
-`llama3.1:8b-rag` is an API alias that uses the same Ollama generation model
+`gpt-oss:20b` is direct chat and
+`gpt-oss:20b-rag` is an API alias that uses the same Ollama generation model
 after document retrieval. The RAG alias is not an Ollama model and must be
 resolved by FastAPI before calling the runtime. Open WebUI uses the selected
 entry to choose the behavior; it does not need a custom frontend or RAG toggle.
@@ -547,7 +549,7 @@ Application configuration is supplied through environment variables and document
 | Variable | Purpose |
 |---|---|
 | `OLLAMA_BASE_URL` | Internal HTTP address of the Ollama service |
-| `DEFAULT_MODEL` | Default model identifier; `llama3.1:8b` for this release |
+| `DEFAULT_MODEL` | Default model identifier; `gpt-oss:20b` for this release |
 | `API_HOST` | Application bind address; local process defaults to `127.0.0.1`, while the container sets `0.0.0.0` and relies on loopback-only host port publishing |
 | `API_PORT` | Application listening port |
 | `LOG_LEVEL` | Application logging verbosity |
@@ -732,7 +734,7 @@ terraform -chdir=infra/terraform apply
 After the Ollama container starts, download the canonical test model:
 
 ```bash
-docker exec ollama ollama pull llama3.1:8b
+docker exec ollama ollama pull gpt-oss:20b
 docker exec ollama ollama pull nomic-embed-text:v1.5
 ```
 
@@ -815,7 +817,7 @@ After deployment, verify the environment through the API published on
 - FastAPI embeds chunks and queries with `nomic-embed-text:v1.5` and Qdrant
   returns expected source chunks.
 - On the primary CPU-only host profile, ingest a representative synthetic PDF
-  at the practical page limit with `llama3.1:8b`, `nomic-embed-text:v1.5`,
+  at the practical page limit with `gpt-oss:20b`, `nomic-embed-text:v1.5`,
   Docling Serve, and Qdrant running. Confirm ingestion completes within 120
   seconds without exhausting memory or disk, and a chat request completes
   during ingestion; record peak resource use and chat latency. Validate an

@@ -63,8 +63,8 @@ For each supported Ollama chat model, FastAPI exposes a direct entry and adds a
 RAG entry to the OpenAI-compatible model list after RAG is ready. The
 application uses a provisional 0.50 score threshold until calibration selects
 a final value. For example,
-`llama3.1:8b` routes directly to Ollama, while `llama3.1:8b-rag` is a FastAPI
-alias that performs retrieval before calling the same `llama3.1:8b` model. The
+`gpt-oss:20b` routes directly to Ollama, while `gpt-oss:20b-rag` is a FastAPI
+alias that performs retrieval before calling the same `gpt-oss:20b` model. The
 RAG alias is not a separate Ollama model file. FastAPI resolves aliases
 explicitly and never forwards an alias to Ollama.
 
@@ -215,7 +215,7 @@ user's copy outside the platform.
   ongoing manual free-space reserve. Use CPU-only as the baseline; validate
   NVIDIA GPU setups separately.
 - Docling's CPU image and bundled parsing models add substantial disk and
-  memory use. With `llama3.1:8b`, `nomic-embed-text:v1.5`, Docling Serve, and
+  memory use. With `gpt-oss:20b`, `nomic-embed-text:v1.5`, Docling Serve, and
   Qdrant running, test a representative PDF at the practical page limit while
   issuing a chat request. Confirm ingestion completes within 120 seconds
   without exhausting memory or disk, and record peak resources and chat

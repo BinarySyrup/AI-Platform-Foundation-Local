@@ -253,7 +253,7 @@ def grade_results(path: Path) -> bool:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base-url", default="http://127.0.0.1:8000")
-    parser.add_argument("--model", default="llama3.1:8b")
+    parser.add_argument("--model", default="gpt-oss:20b")
     parser.add_argument("--output", type=Path, default=Path("rag-quality-results.json"))
     parser.add_argument("--timeout-seconds", type=float, default=300)
     parser.add_argument(

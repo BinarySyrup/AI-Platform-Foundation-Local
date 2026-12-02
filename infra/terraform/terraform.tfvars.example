@@ -1,6 +1,6 @@
 api_host_port           = 8000
 api_image_name          = "local-ai-platform-api:1.3.0"
-default_model           = "llama3.1:8b"
+default_model           = "gpt-oss:20b"
 docling_image           = "ghcr.io/docling-project/docling-serve-cpu:v1.38.2@sha256:7b31b3c2efa17534dfcffb61665b71bbc959ad309b5b7ed82c3bbdcc63cc3d58"
 log_level               = "INFO"
 ollama_image            = "ollama/ollama:0.40.16"

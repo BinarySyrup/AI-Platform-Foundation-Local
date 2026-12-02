@@ -85,7 +85,7 @@ async def chat(
                 "infrastructure-as-code": {
                     "summary": "Explain infrastructure as code",
                     "value": {
-                        "model": "llama3.1:8b",
+                        "model": "gpt-oss:20b",
                         "messages": [
                             {
                                 "role": "user",

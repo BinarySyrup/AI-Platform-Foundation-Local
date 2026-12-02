@@ -80,7 +80,7 @@ volume reported by `terraform output ollama_volume_name`. Pull the reference
 model explicitly after the container starts:
 
 ```powershell
-docker exec ollama ollama pull llama3.1:8b
+docker exec ollama ollama pull gpt-oss:20b
 docker exec ollama ollama pull nomic-embed-text:v1.5
 ```
 

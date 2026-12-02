@@ -61,7 +61,7 @@ terraform -chdir=infra/terraform apply
 Download the default model once:
 
 ```powershell
-docker exec ollama ollama pull llama3.1:8b
+docker exec ollama ollama pull gpt-oss:20b
 docker exec ollama ollama pull nomic-embed-text:v1.5
 ```
 
@@ -99,7 +99,7 @@ The API reads settings from its process environment. `.env.example` is a referen
 | Variable | Default | What it changes |
 | :--- | :--- | :--- |
 | `OLLAMA_BASE_URL` | `http://ollama:11434` | Where the API finds Ollama on the private Docker network. |
-| `DEFAULT_MODEL` | `llama3.1:8b` | Model used when a request does not name one. |
+| `DEFAULT_MODEL` | `gpt-oss:20b` | Model used when a request does not name one. |
 | `API_HOST` | `127.0.0.1` locally; `0.0.0.0` in Docker | Address the API listens on. |
 | `API_PORT` | `8000` | Port used by the API. |
 | `LOG_LEVEL` | `INFO` | How much detail the API writes to its logs. |
@@ -139,7 +139,7 @@ The synthetic held-out corpus and runner are in `docs/evaluation/` and
 selected the threshold, run:
 
 ```powershell
-.venv\Scripts\python.exe scripts\rag_quality_eval.py --model llama3.1:8b --output rag-quality-results.json
+.venv\Scripts\python.exe scripts\rag_quality_eval.py --model gpt-oss:20b --output rag-quality-results.json
 ```
 
 The runner creates and uploads six synthetic, two-page PDFs, then saves all 30
@@ -281,7 +281,7 @@ python -m ruff format --check .
 
 ## Common Troubleshooting
 
-- **No models are listed:** Run `docker exec ollama ollama pull llama3.1:8b`, then check `/v1/models` again.
+- **No models are listed:** Run `docker exec ollama ollama pull gpt-oss:20b`, then check `/v1/models` again.
 - **The API does not respond:** Make sure Docker Desktop is running, then check `docker logs --tail 100 local-ai-platform-api`.
 - **Open WebUI cannot connect:** Check `curl.exe http://127.0.0.1:8000/health`, then check `docker logs --tail 100 local-ai-platform-open-webui`.
 - **A port is already in use:** Set `api_host_port` or `open_webui_host_port` in your local `infra/terraform/terraform.tfvars` file.

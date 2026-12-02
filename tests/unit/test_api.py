@@ -120,6 +120,12 @@ def make_app(
     return create_app(settings=settings, runtime=runtime, rag_service=rag_service)
 
 
+def test_default_generation_model_is_gpt_oss_20b(monkeypatch) -> None:
+    monkeypatch.delenv("DEFAULT_MODEL", raising=False)
+
+    assert Settings().default_model == "gpt-oss:20b"
+
+
 def test_root_page_displays_current_api_version() -> None:
     app = make_app(FakeRuntime())
     app.version = "2.3.4"
@@ -150,7 +156,7 @@ def test_swagger_ui_and_openapi_schema_are_available() -> None:
         "requestBody"
     ]["content"]["application/json"]["examples"]
     assert chat_examples["infrastructure-as-code"]["value"] == {
-        "model": "llama3.1:8b",
+        "model": "gpt-oss:20b",
         "messages": [
             {
                 "role": "user",

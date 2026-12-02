@@ -89,27 +89,54 @@ Decision 0001](docs/decisions/0001-local-rag-architecture.md).
 
 ## Tech Stack
 
-| Part | Version or image |
+### Infrastructure
+
+| Part | Version or Image |
 | :--- | :--- |
 | Terraform | `1.17.0` |
 | Docker provider | `kreuzwerker/docker` `4.6.0` |
 | Docker runtime | Docker Desktop / Docker Engine |
-| API runtime | Python `3.14.8` (`python:3.14.8-slim-trixie`) |
+
+### Platform Services and Models
+
+| Part | Version or Image |
+| :--- | :--- |
+| Open WebUI | `openwebui/open-webui:0.13.4` |
+| Ollama | `ollama/ollama:0.40.16` |
+| Docling <br/>(PDF conversion) | `ghcr.io/docling-project/docling-serve-cpu:v1.38.2` <br/>(`linux/amd64` digest `sha256:7b31b3c2efa17534dfcffb61665b71bbc959ad309b5b7ed82c3bbdcc63cc3d58`) |
+| Qdrant <br/>(Vector store) | `qdrant/qdrant:v1.20.2` <br/>(`linux/amd64` digest `sha256:c5e32ee251293d2e1f4dd34890ad75eeee5a4f3821a121d6d8b7e4323448b386`) |
+
+### Ollama Models
+
+| Purpose | Model and Details|
+| :--- | :--- |
+| Default generation model | `gpt-oss:20b` |
+| Embedding model | `nomic-embed-text:v1.5`, default 768-dimensional output |
+
+### Storage
+
+| Storage | Description |
+| :--- | :--- |
+| Persistent storage | Ollama model, Open WebUI data, and Qdrant data Docker volumes |
+
+### RAG
+
+| Part | Description |
+| :--- | :--- |
+| Vector schema | Qdrant Cosine distance; `search_document:` and `search_query:` prefixes |
+
+### API Application (`local-ai-platform-api`)
+
+| Component | Version |
+| :--- | :--- |
+| Python (API runtime) | `3.14.8` (`python:3.14.8-slim-trixie`) |
 | FastAPI | `0.162.0` |
 | HTTPX | `0.28.1` |
 | Pydantic / pydantic-settings | `2.14.1` / `2.16.1` |
 | Multipart parsing | `python-multipart` `0.0.20` |
 | Uvicorn | `0.54.0` |
 | Platform API image | `local-ai-platform-api:1.3.0` (built locally) |
-| Open WebUI image | `openwebui/open-webui:0.13.4` |
-| Ollama image | `ollama/ollama:0.40.16` |
-| Default generation model | `llama3.1:8b` |
-| Embedding model | Ollama `nomic-embed-text:v1.5`, default 768-dimensional output |
-| Vector schema | Qdrant Cosine distance; `search_document:` and `search_query:` prefixes |
-| PDF conversion | `ghcr.io/docling-project/docling-serve-cpu:v1.38.2` (`linux/amd64` digest `sha256:7b31b3c2efa17534dfcffb61665b71bbc959ad309b5b7ed82c3bbdcc63cc3d58`) |
-| Vector store | `qdrant/qdrant:v1.20.2` (`linux/amd64` digest `sha256:c5e32ee251293d2e1f4dd34890ad75eeee5a4f3821a121d6d8b7e4323448b386`) |
-| Persistent storage | Ollama model, Open WebUI data, and Qdrant data Docker volumes |
-| Tests and linting | pytest `9.2.0`, Ruff `0.17.3` |
+| Testing/linting <br/>(development dependencies) | pytest `9.2.0`, Ruff `0.17.3` |
 
 The primary validation host is Windows with Docker Desktop, WSL2, and Linux
 containers. Its target profile is an 8-core modern x86-64 CPU (AVX2 preferred),
@@ -117,11 +144,14 @@ containers. Its target profile is an 8-core modern x86-64 CPU (AVX2 preferred),
 50 GB free before image and model downloads. The 10 GB post-setup free-space
 figure is provisional, not a verified ongoing reserve. Benchmark temporary
 processing and index growth before setting an ongoing free-space target.
+The `gpt-oss:20b` default needs more memory than the previous model; validate
+headroom with Docling Serve and Qdrant active before treating the profile as
+supported.
 Validate CPU-only first; an NVIDIA GPU is optional for Ollama and is a
 separate validation profile.
 Docling Serve uses its CPU image. The target remains unverified until the
 document-conversion and inference workload passes on it. Validate with the
-default `llama3.1:8b` model while a representative PDF is ingested and a chat
+default `gpt-oss:20b` model while a representative PDF is ingested and a chat
 request runs concurrently; record peak resources and chat latency.
 
 ## Getting Started
@@ -143,7 +173,7 @@ terraform -chdir=infra/terraform apply
 Download the generation and embedding models once:
 
 ```powershell
-docker exec ollama ollama pull llama3.1:8b
+docker exec ollama ollama pull gpt-oss:20b
 docker exec ollama ollama pull nomic-embed-text:v1.5
 ```
 

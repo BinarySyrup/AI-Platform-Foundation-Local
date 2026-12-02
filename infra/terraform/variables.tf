@@ -41,7 +41,7 @@ variable "open_webui_volume_name" {
 variable "default_model" {
   description = "Default Ollama model requested by the platform API."
   type        = string
-  default     = "llama3.1:8b"
+  default     = "gpt-oss:20b"
 
   validation {
     condition     = length(trimspace(var.default_model)) > 0
